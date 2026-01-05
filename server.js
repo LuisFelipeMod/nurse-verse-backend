@@ -30,6 +30,7 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Rotas
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/protocolos', require('./routes/protocolos'));
 app.use('/api/roteiros', require('./routes/roteiros'));
 app.use('/api/anotacoes', require('./routes/anotacoes'));
@@ -38,8 +39,8 @@ app.use('/api/dashboard', require('./routes/dashboard'));
 
 // Rota de teste
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
+  res.json({
+    status: 'OK',
     message: 'NurseVerse API está funcionando!',
     timestamp: new Date().toISOString()
   });
@@ -48,7 +49,7 @@ app.get('/api/health', (req, res) => {
 // Middleware de erro
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).json({ 
+  res.status(500).json({
     error: 'Algo deu errado!',
     message: process.env.NODE_ENV === 'development' ? err.message : 'Erro interno do servidor'
   });
