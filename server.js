@@ -60,7 +60,29 @@ app.use('*', (req, res) => {
   res.status(404).json({ error: 'Rota não encontrada' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🏥 NurseVerse API rodando na porta ${PORT}`);
-  console.log(`📱 Acesse: http://localhost:${PORT}/api/health`);
+const server = app.listen(PORT, () => {
+  console.log(`NurseVerse API rodando na porta ${PORT}`);
+  console.log(`Ambiente: ${process.env.NODE_ENV || 'development'}`);
 });
+
+// Graceful shutdown
+const shutdown = (signal) => {
+  console.log(`\n${signal} recebido. Encerrando servidor...`);
+  server.close(() => {
+    console.log('Servidor HTTP encerrado.');
+    const mongoose = require('mongoose');
+    mongoose.connection.close(false, () => {
+      console.log('Conexão com MongoDB encerrada.');
+      process.exit(0);
+    });
+  });
+
+  // Forçar encerramento após 10s se não fechar graciosamente
+  setTimeout(() => {
+    console.error('Encerramento forçado após timeout.');
+    process.exit(1);
+  }, 10000);
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
